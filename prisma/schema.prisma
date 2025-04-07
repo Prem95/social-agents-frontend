@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["public", "auth"]
+}
+
+model AgentStatus {
+  id          Int      @id @default(autoincrement())
+  agentName   String   @unique
+  status      String
+  pid         Int?
+  lastUpdated DateTime @default(now()) @updatedAt
+
+  @@schema("public")
+}
+
+model Agent {
+  id            String           @id @default(cuid())
+  name          String          @unique
+  summary       String          @db.Text
+  bio           String
+  personalities String[]
+  userId        String
+  status        String?         @default("stopped")
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  activities    AgentActivity[]
+
+  @@index([userId])
+  @@schema("public")
+}
+
+model AgentActivity {
+  id          String    @id @default(cuid())
+  agentId     String
+  agent       Agent     @relation(fields: [agentId], references: [id])
+  actionType  String    // "tweet", "like", "retweet", "follow"
+  status      String    // "pending", "completed", "failed"
+  content     String?   // For tweets/replies
+  metadata    Json?     // Additional data about the activity
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([agentId])
+  @@schema("public")
+}
+
+// New models for subscription handling
+model Plan {
+  id          String        @id @default(cuid())
+  name        String        @unique
+  description String
+  price       Float
+  interval    String        // monthly, yearly
+  features    String[]
+  stripePriceId String      @unique
+  subscriptions Subscription[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@schema("public")
+}
+
+model Subscription {
+  id              String    @id @default(cuid())
+  userId          String
+  planId          String
+  plan            Plan      @relation(fields: [planId], references: [id])
+  stripeCustomerId String
+  stripeSubscriptionId String @unique
+  status          String    // active, canceled, past_due
+  currentPeriodEnd DateTime
+  cancelAtPeriodEnd Boolean @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([userId])
+  @@schema("public")
+}
+
+model PaymentHistory {
+  id              String    @id @default(cuid())
+  userId          String
+  amount          Float
+  currency        String
+  stripePaymentId String    @unique
+  status          String    // succeeded, failed, pending
+  metadata        Json?
+  createdAt       DateTime  @default(now())
+
+  @@index([userId])
+  @@schema("public")
+}

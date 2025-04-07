@@ -1,0 +1,28 @@
+"use client";
+
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Bot } from "lucide-react";
+import { ModeToggle } from "@/components/mode-toggle";
+
+export function LandingNav() {
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-16 items-center justify-between">
+        <Link href="/" className="flex items-center space-x-2">
+          <Bot className="h-6 w-6" />
+          <span className="font-bold">TweetAI</span>
+        </Link>
+        <nav className="flex items-center space-x-4">
+          <ModeToggle />
+          <Link href="/login">
+            <Button variant="ghost">Login</Button>
+          </Link>
+          <Link href="/login">
+            <Button>Get Started</Button>
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+}
